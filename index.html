@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Campus Canteen</title>
+  <meta name="description" content="Order food from your college canteen and track it live." />
+  <meta name="theme-color" content="#e8590c" />
+
+  <!-- Web App Manifest (makes the app installable) -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="images/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Canteen" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner" hidden>
+    You are offline. Showing saved content; new orders will need a connection.
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#/home" aria-label="Campus Canteen home">
+      <span class="brand-logo" aria-hidden="true">🍽️</span>
+      <span class="brand-name">Campus Canteen</span>
+    </a>
+
+    <nav class="nav" id="main-nav" aria-label="Main">
+      <a href="#/home" data-route="home"><span class="ni">🏠</span><span>Home</span></a>
+      <a href="#/menu" data-route="menu"><span class="ni">📖</span><span>Menu</span></a>
+      <a href="#/cart" data-route="cart" class="cart-link">
+        <span class="ni">🛒</span><span>Cart</span>
+        <b class="badge" id="cart-badge" hidden>0</b>
+      </a>
+      <a href="#/orders" data-route="orders"><span class="ni">🧾</span><span>Orders</span></a>
+      <a href="#/admin" data-route="admin" id="nav-admin" hidden><span class="ni">🛠️</span><span>Admin</span></a>
+      <a href="#/auth" data-route="auth" id="nav-auth"><span class="ni">👤</span><span id="nav-auth-label">Login</span></a>
+    </nav>
+
+    <button id="install-btn" class="btn btn-light btn-sm install-btn" hidden>Install app</button>
+  </header>
+
+  <main id="app" class="container" tabindex="-1">
+
+    <!-- HOME -->
+    <section id="view-home" class="view" hidden>
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Skip the queue</p>
+          <h1>Order from the canteen, pick up when it's ready.</h1>
+          <p class="muted-on-dark">Browse the menu, place your order and track it live from your phone.</p>
+          <div class="hero-actions">
+            <a class="btn btn-light" href="#/menu">Browse menu</a>
+            <a class="btn btn-ghost" href="#/orders">Track my order</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">🍛</div>
+      </div>
+
+      <div class="stats" id="home-stats"></div>
+
+      <h2 class="section-title">Popular right now</h2>
+      <div class="food-grid" id="home-popular"></div>
+
+      <h2 class="section-title">How it works</h2>
+      <ol class="steps">
+        <li><b>Choose</b><span>Pick your favourites from the menu.</span></li>
+        <li><b>Order</b><span>Confirm your cart and get a token.</span></li>
+        <li><b>Track</b><span>Watch it go Pending → Preparing → Ready.</span></li>
+        <li><b>Collect</b><span>Show your token at the counter. No waiting.</span></li>
+      </ol>
+    </section>
+
+    <!-- MENU -->
+    <section id="view-menu" class="view" hidden>
+      <h2 class="section-title">Food menu</h2>
+      <div class="toolbar">
+        <input id="search" class="input" type="search" placeholder="Search food, e.g. samosa" autocomplete="off" aria-label="Search food" />
+        <label class="check"><input type="checkbox" id="veg-only" /> Veg only</label>
+      </div>
+      <div class="chips" id="categories" role="tablist" aria-label="Categories"></div>
+      <div class="food-grid" id="menu-grid"></div>
+      <p class="empty" id="menu-empty" hidden>No food items match your search.</p>
+    </section>
+
+    <!-- CART -->
+    <section id="view-cart" class="view" hidden>
+      <h2 class="section-title">Your cart</h2>
+      <div id="cart-content"></div>
+    </section>
+
+    <!-- ORDER CONFIRMATION -->
+    <section id="view-confirm" class="view" hidden>
+      <div class="card confirm" id="confirm-content"></div>
+    </section>
+
+    <!-- ORDERS / TRACKING -->
+    <section id="view-orders" class="view" hidden>
+      <div class="row-between">
+        <h2 class="section-title">My orders</h2>
+        <button id="notify-btn" class="btn btn-outline btn-sm" hidden>🔔 Enable notifications</button>
+      </div>
+      <div id="orders-list"></div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="view-auth" class="view" hidden>
+      <div class="card auth-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-auth="login" role="tab">Login</button>
+          <button class="tab" data-auth="register" role="tab">Register</button>
+        </div>
+
+        <form id="login-form" class="form" novalidate>
+          <label>Email<input class="input" type="email" name="email" required autocomplete="email" /></label>
+          <label>Password<input class="input" type="password" name="password" required minlength="6" autocomplete="current-password" /></label>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button class="btn btn-primary btn-block" type="submit">Login</button>
+        </form>
+
+        <form id="register-form" class="form" hidden novalidate>
+          <label>Full name<input class="input" type="text" name="name" required autocomplete="name" /></label>
+          <label>College email<input class="input" type="email" name="email" required autocomplete="email" /></label>
+          <label>Password (min 6 characters)<input class="input" type="password" name="password" required minlength="6" autocomplete="new-password" /></label>
+          <p class="form-error" id="register-error" role="alert"></p>
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+
+        <p class="hint" id="demo-hint" hidden></p>
+      </div>
+
+      <div class="card" id="account-card" hidden>
+        <h3 id="account-name"></h3>
+        <p class="muted" id="account-email"></p>
+        <button id="logout-btn" class="btn btn-outline">Log out</button>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="view" hidden>
+      <h2 class="section-title">Admin dashboard</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-admin="orders" role="tab">Orders</button>
+        <button class="tab" data-admin="menu" role="tab">Manage menu</button>
+      </div>
+
+      <div id="admin-orders"></div>
+
+      <div id="admin-menu" hidden>
+        <form id="food-form" class="card form form-grid">
+          <h3 class="span-all">Add a food item</h3>
+          <label>Name<input class="input" name="name" required maxlength="40" /></label>
+          <label>Price (₹)<input class="input" name="price" type="number" min="1" step="1" required /></label>
+          <label>Category
+            <select class="input" name="category" id="food-category"></select>
+          </label>
+          <label>Emoji<input class="input" name="emoji" maxlength="4" placeholder="🍕" /></label>
+          <label class="check span-all"><input type="checkbox" name="veg" checked /> Vegetarian</label>
+          <p class="form-error span-all" id="food-error" role="alert"></p>
+          <button class="btn btn-primary span-all" type="submit">Add item</button>
+        </form>
+        <div id="admin-food-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
